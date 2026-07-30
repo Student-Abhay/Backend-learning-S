@@ -1,11 +1,18 @@
 const express = require('express');
-const noteModel = require("./models/note.model");
+const multer = require('multer');
+const postModel = require('./models/post.module');
+const uploadFile = require("./services/storage.service")
 
 const app = express();
 app.use(express.json());
 
-/* note = {title, description} */
 
+const upload = multer({ storage: multer.memoryStorage() })
+
+
+
+/* note = {title, description} */
+/*
 app.post("/notes", async (req, res) => {
     
   const data = req.body
@@ -34,6 +41,29 @@ app.get("/notes", async (req, res) => {
     notes: notes
   })
 
+})
+*/
+
+
+
+/* post = {image, caption} */
+app.post('/create-post', upload.single("image"), async (req, res) => {
+
+  console.log(req.body);
+  console.log(req.file);
+
+  const result = await uploadFile(req.file.buffer)
+
+  const post = await postModel.create({
+    image: result.url,
+    caption: req.body.caption
+  })
+
+
+  return res.status(201).json({
+    message: "Post created successfully",
+    post
+  })
 })
 
 module.exports = app;
